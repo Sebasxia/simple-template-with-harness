@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F.I.R.E. — Template Manager V2</title>
+<style>
+:root {
+  --green-500: #00B365;
+  --green-600: #009E59;
+  --green-50: #E8F8F0;
+  --text-primary: #1D2129;
+  --text-secondary: #4E5969;
+  --text-tertiary: #86909C;
+  --text-placeholder: #C9CDD4;
+  --border: #E5E6EB;
+  --border-light: #F2F3F5;
+  --bg-white: #FFFFFF;
+  --bg-page: #F7F8FA;
+  --bg-hover: #F2F3F5;
+  --bg-fill: #F7F8FA;
+  --red-500: #F53F3F;
+  --red-50: #FFF0F0;
+  --blue-500: #3491FA;
+  --orange-500: #FF7D00;
+  --orange-50: #FFF7E6;
+  --purple-500: #722ED1;
+  --shadow-modal: 0 12px 48px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06);
+  --shadow-card: 0 1px 4px rgba(0,0,0,.06);
+  --shadow-card-hover: 0 4px 16px rgba(0,0,0,.1);
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-xl: 16px;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --transition: 180ms cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;line-height:1.5;color:var(--text-primary);background:var(--bg-page);-webkit-font-smoothing:antialiased;display:flex;height:100vh;overflow:hidden}
+
+/* LEFT NAV */
+.left-nav{width:56px;background:var(--bg-white);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:2px;flex-shrink:0;z-index:200}
+.left-nav-icon{width:40px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--radius-m);cursor:pointer;color:var(--text-tertiary);transition:background var(--transition);font-size:9px;font-weight:500}
+.left-nav-icon:hover{background:var(--bg-hover);color:var(--text-primary)}
+.left-nav-icon svg{width:18px;height:18px}
+.left-nav-spacer{flex:1}
+
+/* LEFT SIDEBAR */
+.left-sidebar{width:200px;background:var(--bg-white);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-header{padding:16px 16px 12px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.sidebar-menu{padding:0 8px;flex:1}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius-m);cursor:pointer;font-size:13px;font-weight:500;color:var(--text-secondary);transition:background var(--transition);margin-bottom:2px}
+.sidebar-item:hover{background:var(--bg-hover)}
+.sidebar-item svg{width:16px;height:16px;flex-shrink:0}
+
+/* MAIN */
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Hero */
+.hero-area{background:var(--bg-white);border-bottom:1px solid var(--border);padding:40px 40px 24px;text-align:center}
+.hero-title{font-size:28px;font-weight:800;margin-bottom:6px;letter-spacing:-.02em}
+.hero-subtitle{font-size:14px;color:var(--text-secondary)}
+.hero-input-area{margin-top:20px;max-width:620px;margin-left:auto;margin-right:auto}
+.hero-input-box{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:var(--radius-l);padding:12px 16px;background:var(--bg-white);gap:8px}
+.hero-input-box input{flex:1;border:none;outline:none;font-size:14px;font-family:var(--font);background:transparent}
+
+/* Content */
+.content-area{flex:1;overflow-y:auto;padding:0 40px 40px}
+
+/* DOMAIN TABS ROW — now holds tabs + toolbar items on one line */
+.domain-row{display:flex;align-items:center;border-bottom:1px solid var(--border);padding-top:16px;margin-bottom:16px;gap:8px}
+.domain-tabs{display:flex;gap:0;flex-shrink:0}
+.domain-tab{padding:10px 20px;font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color var(--transition);user-select:none;white-space:nowrap}
+.domain-tab:hover{color:var(--text-primary)}
+.domain-tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:600}
+.toolbar-spacer{flex:1}
+
+/* Toolbar inline items (search + filters) — moved into domain-row */
+.search-input-box{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--bg-white);width:260px;transition:border-color var(--transition);flex-shrink:0}
+.search-input-box:focus-within{border-color:var(--green-500);box-shadow:0 0 0 2px rgba(0,179,101,.08)}
+.search-input-box svg{color:var(--text-tertiary);flex-shrink:0}
+.search-input-box input{border:none;outline:none;font-size:13px;font-family:var(--font);flex:1;background:transparent;min-width:0}
+
+/* Category filter dropdown */
+.cat-filter-wrap{position:relative}
+.cat-filter-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius-m);font-size:12px;font-weight:500;cursor:pointer;background:var(--bg-white);color:var(--text-secondary);transition:all var(--transition);white-space:nowrap;font-family:var(--font)}
+.cat-filter-btn:hover{border-color:var(--text-placeholder)}
+.cat-filter-btn.has-filter{border-color:var(--green-500);color:var(--green-500);background:var(--green-50)}
+.cat-filter-btn svg{width:14px;height:14px}
+.cat-filter-dropdown{position:absolute;top:100%;right:0;margin-top:4px;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-m);box-shadow:var(--shadow-modal);padding:8px;z-index:50;width:240px;max-height:300px;overflow-y:auto;display:none}
+.cat-filter-dropdown.open{display:block}
+.cat-filter-group{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);padding:6px 8px 4px}
+.cat-filter-option{padding:6px 10px;border-radius:4px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:8px}
+.cat-filter-option:hover{background:var(--bg-hover)}
+.cat-filter-check{width:16px;height:16px;border:1.5px solid var(--border);border-radius:3px;display:grid;place-items:center;font-size:10px;color:transparent;flex-shrink:0}
+.cat-filter-option.selected .cat-filter-check{background:var(--green-500);border-color:var(--green-500);color:#fff}
+
+/* My Templates chip */
+.filter-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-m);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg-white);color:var(--text-secondary);transition:all var(--transition);user-select:none;white-space:nowrap;font-family:var(--font)}
+.filter-chip:hover{border-color:var(--green-500);color:var(--green-500)}
+.filter-chip.active{background:var(--green-50);border-color:var(--green-500);color:var(--green-500)}
+.filter-chip svg{width:14px;height:14px}
+
+/* Gear */
+.gear-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--radius-m);background:transparent;border:1px solid var(--border);cursor:pointer;color:var(--text-tertiary);transition:all var(--transition);flex-shrink:0}
+.gear-btn:hover{background:var(--bg-hover);color:var(--text-primary)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;border-radius:var(--radius-m);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:background var(--transition),transform 80ms ease;user-select:none;white-space:nowrap;font-family:var(--font)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--green-500);color:#fff}
+.btn-primary:hover{background:var(--green-600)}
+.btn-secondary{background:var(--bg-white);color:var(--text-primary);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg-hover)}
+.btn-ghost{background:transparent;color:var(--green-500);padding:6px 12px}
+.btn-ghost:hover{background:var(--green-50)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-danger{background:var(--red-500);color:#fff;border:none}
+.btn-danger:hover{background:#E63535}
+
+/* CARD GRID */
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tmpl-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-l);padding:20px;cursor:pointer;transition:box-shadow var(--transition),border-color var(--transition);display:flex;flex-direction:column;min-height:150px}
+.tmpl-card:hover{box-shadow:var(--shadow-card-hover);border-color:var(--text-placeholder)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.card-title{font-size:14px;font-weight:700;color:var(--text-primary);line-height:1.4;flex:1}
+.card-arrow{color:var(--text-tertiary);flex-shrink:0;margin-left:8px;margin-top:2px}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.card-tag{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;background:var(--bg-fill);color:var(--text-secondary)}
+.card-desc{font-size:13px;color:var(--text-secondary);line-height:1.5;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card-footer{display:flex;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid var(--border-light)}
+.card-author{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.card-author-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:grid;place-items:center;color:#fff;font-size:10px;font-weight:600}
+.search-hl{background:#FFFACD;padding:0 1px;border-radius:2px}
+.no-results{text-align:center;padding:60px 20px;color:var(--text-tertiary);font-size:14px}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--bg-white);border-radius:var(--radius-xl);box-shadow:var(--shadow-modal);width:720px;max-width:92vw;max-height:88vh;display:flex;flex-direction:column;animation:modalIn 0.2s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:17px;font-weight:700}
+.modal-close{width:28px;height:28px;border-radius:6px;border:none;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--text-tertiary);font-size:16px;transition:background var(--transition)}
+.modal-close:hover{background:var(--bg-hover)}
+.modal-body{padding:16px 24px;overflow-y:auto;flex:1}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.modal-tabs{display:flex;gap:0;padding:12px 24px 0;border-bottom:1px solid var(--border)}
+.modal-tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px;transition:color var(--transition)}
+.modal-tab:hover{color:var(--text-primary)}
+.modal-tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary)}
+.modal-tab svg{width:14px;height:14px}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-label{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:6px;display:block}
+.form-sublabel{font-weight:400;color:var(--text-tertiary)}
+.form-input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-s);font-size:13px;font-family:var(--font);transition:border-color var(--transition)}
+.form-input:focus{outline:none;border-color:var(--green-500);box-shadow:0 0 0 2px rgba(0,179,101,.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-s);font-size:13px;font-family:var(--font);background:var(--bg-white);cursor:pointer}
+.form-select:focus{outline:none;border-color:var(--green-500)}
+.section-divider{display:flex;align-items:center;gap:10px;margin:20px 0 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary)}
+.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.var-table{width:100%;border-collapse:collapse;font-size:13px}
+.var-table th{padding:8px 10px;text-align:left;font-size:11px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+.var-table td{padding:6px 10px;border-bottom:1px solid var(--border-light)}
+.var-input{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;font-family:var(--font)}
+.var-input:focus{outline:none;border-color:var(--green-500)}
+.var-select{padding:6px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;font-family:var(--font);background:#fff}
+.remove-row{background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:14px;padding:4px;border-radius:4px}
+.remove-row:hover{background:var(--red-50);color:var(--red-500)}
+.add-btn{background:none;border:1px dashed var(--border);border-radius:var(--radius-s);padding:6px 14px;font-size:12px;color:var(--green-500);cursor:pointer;font-family:var(--font);font-weight:500}
+.add-btn:hover{background:var(--green-50);border-color:var(--green-500)}
+.toggle-switch{position:relative;display:inline-block;width:34px;height:18px}
+.toggle-switch input{display:none}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:9px;cursor:pointer;transition:background 0.2s}
+.toggle-slider::before{content:'';position:absolute;width:14px;height:14px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:transform 0.2s}
+.toggle-switch input:checked+.toggle-slider{background:var(--green-500)}
+.toggle-switch input:checked+.toggle-slider::before{transform:translateX(16px)}
+.prompt-textarea{width:100%;min-height:200px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-s);font-family:var(--mono);font-size:12px;line-height:1.7;resize:vertical}
+.prompt-textarea:focus{outline:none;border-color:var(--green-500);box-shadow:0 0 0 2px rgba(0,179,101,.1)}
+.prompt-editable{width:100%;min-height:200px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-s);font-family:var(--mono);font-size:12px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;overflow-y:auto;max-height:400px;outline:none;background:var(--bg-white)}
+.prompt-editable:focus{border-color:var(--green-500);box-shadow:0 0 0 2px rgba(0,179,101,.1)}
+.prompt-editable:empty::before{content:attr(data-placeholder);color:var(--text-placeholder)}
+.prompt-editable .var-tag{background:var(--green-50);color:var(--green-500);padding:1px 5px;border-radius:3px;font-weight:500;display:inline}
+.ed-prompt-toolbar{display:flex;gap:4px;margin-bottom:6px}
+.ed-prompt-toolbar .btn.loading{pointer-events:none;opacity:0.7}
+.ed-prompt-toolbar .btn .spinner{display:none;width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--green-500);border-radius:50%;animation:spin .6s linear infinite;margin-right:4px}
+.ed-prompt-toolbar .btn.loading .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-undo-hint{font-size:11px;color:var(--text-tertiary);margin-left:auto;display:none;align-items:center;gap:4px}
+.ai-undo-hint.visible{display:flex}
+.ai-undo-hint kbd{background:var(--bg-fill);border:1px solid var(--border);border-radius:3px;padding:1px 4px;font-size:10px;font-family:var(--font)}
+.pill-group{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-s);overflow:hidden;width:fit-content;margin-top:6px}
+.pill-option{padding:6px 14px;font-size:13px;cursor:pointer;transition:background var(--transition),color var(--transition);user-select:none}
+.pill-option+.pill-option{border-left:1px solid var(--border)}
+.pill-option.active{background:var(--green-500);color:#fff}
+
+/* Category picker (in modals) */
+.category-picker{position:relative}
+.category-picker-trigger{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-s);cursor:pointer;font-size:13px;min-height:38px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.cat-placeholder{color:var(--text-placeholder)}
+.category-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-m);box-shadow:var(--shadow-modal);padding:8px;z-index:10;display:none;max-height:240px;overflow-y:auto}
+.category-dropdown.open{display:block}
+.cat-group-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);padding:6px 8px 4px}
+.cat-option{padding:6px 10px;border-radius:4px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:8px}
+.cat-option:hover{background:var(--bg-hover)}
+.cat-check{width:16px;height:16px;border:1.5px solid var(--border);border-radius:3px;display:grid;place-items:center;font-size:10px;color:transparent;flex-shrink:0}
+.cat-option.selected .cat-check{background:var(--green-500);border-color:var(--green-500);color:#fff}
+.category-tag{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.cat-function{background:#EFF4FF;color:var(--blue-500)}
+.cat-object{background:#FFF7E6;color:var(--orange-500)}
+.cat-general{background:#F5F0FF;color:var(--purple-500)}
+
+/* POC tags */
+.perm-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.perm-tag{display:flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-fill);border-radius:4px;font-size:12px}
+.perm-tag-remove{cursor:pointer;color:var(--text-tertiary);font-size:14px}
+.perm-tag-remove:hover{color:var(--red-500)}
+
+/* Vibe */
+.vibe-container{display:flex;flex-direction:column;gap:16px}
+.vibe-prompt-box{border:1.5px solid var(--border);border-radius:var(--radius-l);padding:16px}
+.vibe-icon{font-size:13px;font-weight:600;color:var(--text-tertiary);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.vibe-icon svg{width:14px;height:14px}
+.vibe-textarea{width:100%;min-height:80px;border:none;outline:none;resize:none;font-size:13px;font-family:var(--font);line-height:1.6}
+.vibe-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.vibe-hint{font-size:12px;color:var(--text-tertiary)}
+.vibe-generate-btn{background:var(--green-500);color:#fff;border:none;border-radius:var(--radius-m);padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--font)}
+.vibe-generate-btn:hover{background:var(--green-600)}
+.loading-shimmer{display:none;text-align:center;padding:32px}
+.loading-shimmer.active{display:block}
+.shimmer-dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.shimmer-dot{width:8px;height:8px;background:var(--green-500);border-radius:50%;animation:pulse 1.2s infinite}
+.shimmer-dot:nth-child(2){animation-delay:.2s}
+.shimmer-dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* Extension row (collapsed skill/mcp selector) */
+.ext-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-m);cursor:pointer;transition:border-color var(--transition);margin-top:8px}
+.ext-row:hover{border-color:var(--text-placeholder)}
+.ext-row-icon{width:20px;height:20px;color:var(--text-tertiary)}
+.ext-row-text{font-size:13px;color:var(--text-secondary);flex:1}
+.ext-row-count{font-size:12px;color:var(--text-tertiary);background:var(--bg-fill);padding:2px 8px;border-radius:10px;font-weight:600}
+.ext-row-arrow{color:var(--text-tertiary);font-size:12px}
+
+/* Skill/MCP modal */
+.skill-modal{width:520px;max-width:92vw;max-height:70vh;display:flex;flex-direction:column}
+.skill-modal-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 20px}
+.skill-modal-tab{padding:12px 16px;font-size:13px;font-weight:500;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.skill-modal-tab:hover{color:var(--text-primary)}
+.skill-modal-tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:600}
+.skill-modal-tab .badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bg-hover);font-size:11px;font-weight:600;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center}
+.skill-modal-tab.active .badge{background:var(--green-50);color:var(--green-500)}
+.skill-modal-selected{margin-left:auto;font-size:12px;color:var(--text-tertiary);padding:12px 0;display:flex;align-items:center}
+.skill-modal-selected strong{color:var(--text-primary);margin-left:4px}
+.skill-modal-search{padding:10px 20px;border-bottom:1px solid var(--border-light)}
+.skill-modal-search input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-s);font-size:13px;font-family:var(--font)}
+.skill-modal-search input:focus{outline:none;border-color:var(--green-500)}
+.skill-modal-body{flex:1;overflow-y:auto}
+.skill-list-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;transition:background var(--transition);border-bottom:1px solid var(--border-light)}
+.skill-list-item:last-child{border-bottom:none}
+.skill-list-item:hover{background:var(--bg-hover)}
+.skill-list-check{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;display:grid;place-items:center;font-size:11px;color:transparent;flex-shrink:0;transition:all 0.15s}
+.skill-list-item.selected .skill-list-check{background:var(--green-500);border-color:var(--green-500);color:#fff}
+.skill-list-name{font-size:13px;font-weight:500;flex:1}
+.skill-list-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600;background:var(--green-50);color:var(--green-500)}
+.skill-list-badge svg{width:10px;height:10px}
+.skill-list-end-check{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;display:grid;place-items:center;font-size:11px;color:transparent;flex-shrink:0}
+.skill-list-item.selected .skill-list-end-check{background:var(--green-500);border-color:var(--green-500);color:#fff}
+.skill-modal-footer{padding:10px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-tertiary);cursor:pointer}
+.skill-modal-footer:hover{background:var(--bg-hover)}
+.skill-modal-footer svg{width:14px;height:14px}
+
+/* Detail view */
+.run-view-header{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.run-view-title-area{flex:1}
+.run-view-title-row{display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+.run-view-title{font-size:20px;font-weight:700}
+.run-view-desc{font-size:14px;color:var(--text-secondary);line-height:1.6}
+.run-view-meta{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.run-view-actions{display:flex;gap:8px;flex-shrink:0}
+.run-var-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.run-var-label{min-width:140px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:4px}
+.run-var-type{font-size:11px;color:var(--text-tertiary)}
+.required-dot{width:6px;height:6px;background:var(--red-500);border-radius:50%}
+.run-action-area{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.run-action-hint{font-size:13px;color:var(--text-tertiary)}
+.prompt-preview{background:var(--bg-fill);border:1px solid var(--border-light);border-radius:var(--radius-m);padding:16px 20px;font-size:13px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap;font-family:var(--mono)}
+.param-highlight{background:var(--green-50);color:var(--green-500);padding:1px 5px;border-radius:3px;font-weight:500}
+.tmpl-domain-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:var(--green-50);color:var(--green-500)}
+.category-tags{display:flex;flex-wrap:wrap;gap:4px}
+
+/* Detail vars card (image-5 style) */
+.detail-vars-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-l);padding:24px 28px;margin-bottom:8px}
+.detail-var-row{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.detail-var-row:last-child{margin-bottom:0}
+.detail-var-label{min-width:160px;font-size:14px;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:6px}
+.detail-var-type{font-size:12px;font-weight:400;color:var(--text-tertiary)}
+.detail-var-input{flex:1;padding:10px 16px;border:1px solid var(--border);border-radius:var(--radius-m);font-size:14px;font-family:var(--font);background:var(--bg-white);transition:border-color var(--transition)}
+.detail-var-input:focus{outline:none;border-color:var(--green-500);box-shadow:0 0 0 2px rgba(0,179,101,.1)}
+
+/* Detail extensions section */
+.detail-ext-section{margin-top:8px}
+.detail-ext-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-m);cursor:pointer;transition:border-color var(--transition);background:var(--bg-white)}
+.detail-ext-row:hover{border-color:var(--text-placeholder)}
+
+/* Version selector dropdown */
+.version-selector{position:relative;display:inline-flex}
+.version-trigger{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;background:var(--bg-white);color:var(--text-primary);transition:border-color var(--transition);user-select:none}
+.version-trigger:hover{border-color:var(--text-placeholder)}
+.version-dot{width:7px;height:7px;border-radius:50%}
+.version-dot.online{background:var(--green-500)}
+.version-dot.draft{background:var(--orange-500)}
+.version-dropdown{position:absolute;top:100%;left:0;margin-top:4px;background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-m);box-shadow:var(--shadow-modal);min-width:220px;z-index:50;display:none;overflow:hidden}
+.version-dropdown.open{display:block}
+.version-dropdown-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);padding:8px 14px 4px}
+.version-option{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:13px;transition:background var(--transition)}
+.version-option:hover{background:var(--bg-hover)}
+.version-option.active{background:var(--green-50)}
+.version-option .version-check{width:14px;height:14px;color:var(--green-500);flex-shrink:0;visibility:hidden}
+.version-option.active .version-check{visibility:visible}
+.version-option-text{flex:1}
+.version-option-sub{font-size:11px;color:var(--text-tertiary)}
+
+/* Confirm */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:2000;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.confirm-overlay.open{opacity:1;pointer-events:auto}
+.confirm-dialog{background:var(--bg-white);border-radius:var(--radius-l);box-shadow:var(--shadow-modal);width:440px;max-width:90vw;padding:28px 28px 20px;animation:modalIn 0.2s ease-out}
+.confirm-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px}
+.confirm-icon.warn{background:#FFF7E6}
+.confirm-icon.warn svg{color:var(--orange-500)}
+.confirm-icon.error{background:var(--red-50)}
+.confirm-icon.error svg{color:var(--red-500)}
+.confirm-title{font-size:16px;font-weight:700;margin-bottom:10px}
+.confirm-text{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:20px}
+.confirm-footer{display:flex;justify-content:flex-end;gap:10px}
+
+/* Toast */
+.copy-toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:#1D2129;color:#fff;padding:10px 20px;border-radius:var(--radius-m);font-size:13px;display:flex;align-items:center;gap:8px;opacity:0;transition:transform 0.3s,opacity 0.3s;z-index:9999;pointer-events:none;white-space:nowrap}
+
+.hidden{display:none !important}
+.tab-content.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<!-- LEFT NAV -->
+<nav class="left-nav">
+  <div class="left-nav-icon" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>New</span></div>
+  <div class="left-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Analysis</span></div>
+  <div class="left-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0120 10.2C20 17.5 12 22 12 22z"/></svg><span>DeRisk</span></div>
+  <div class="left-nav-spacer"></div>
+  <div class="left-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>More</span></div>
+</nav>
+
+<!-- LEFT SIDEBAR -->
+<aside class="left-sidebar">
+  <div class="sidebar-header"><span>🔥</span> F.I.R.E.</div>
+  <div class="sidebar-menu">
+    <div class="sidebar-item" onclick="showToast('New Task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> New Task</div>
+    <div class="sidebar-item" onclick="showToast('Auto Task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v4l3 3"/></svg> Auto Task</div>
+    <div class="sidebar-item" onclick="showToast('Skill')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg> Skill</div>
+    <div class="sidebar-item" onclick="showToast('Tool')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg> Tool</div>
+    <div class="sidebar-item" onclick="showToast('History')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> History</div>
+    <div class="sidebar-item" onclick="showToast('Recent')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6"/></svg> Recent</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-content">
+  <div class="hero-area" id="heroArea">
+    <div class="hero-title">F.I.R.E.</div>
+    <div class="hero-subtitle">GNE AI Agents help you do more, with less effort — intelligently.</div>
+    <div class="hero-input-area">
+      <div class="hero-input-box">
+        <input type="text" placeholder="Click + to upload or paste images or Lark links..." readonly onclick="showToast('Chat input — not in scope')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--green-500)" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="var(--green-500)" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div id="listView">
+      <!-- Domain tabs + toolbar items all in one row -->
+      <div class="domain-row">
+        <div class="domain-tabs" id="domainTabs">
+          <div class="domain-tab active" data-domain="all" onclick="filterByDomain('all')">All</div>
+          <div class="domain-tab" data-domain="S&L" onclick="filterByDomain('S&L')">S&L</div>
+          <div class="domain-tab" data-domain="C&C" onclick="filterByDomain('C&C')">C&C</div>
+          <div class="domain-tab" data-domain="IPR" onclick="filterByDomain('IPR')">IPR</div>
+          <div class="domain-tab" data-domain="Education" onclick="filterByDomain('Education')">Education</div>
+          <div class="domain-tab" data-domain="Aftersales" onclick="filterByDomain('Aftersales')">Aftersales</div>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <div class="search-input-box">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" placeholder="Search templates..." oninput="doSearch(this.value)">
+        </div>
+        <div class="cat-filter-wrap">
+          <button class="cat-filter-btn" id="catFilterBtn" onclick="toggleCatFilter()">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Categories
+            <svg viewBox="0 0 16 16" fill="none" style="width:10px;height:10px"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="cat-filter-dropdown" id="catFilterDropdown"></div>
+        </div>
+        <div class="filter-chip" id="myTmplBtn" onclick="toggleMyTemplates()">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 1a4 4 0 110 8 4 4 0 010-8zM2 14a6 6 0 0112 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          My Templates
+        </div>
+        <button class="gear-btn" onclick="showToast('Settings → Template Management')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openCreateModal()" style="margin-left:4px"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Create</button>
+      </div>
+      <div id="cardGridContainer"></div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div id="detailView" class="hidden">
+      <div class="run-view-header">
+        <div class="run-view-title-area">
+          <div class="run-view-title-row">
+            <div class="run-view-title" id="detailTitle"></div>
+            <!-- Version selector -->
+            <div class="version-selector" id="versionSelector">
+              <div class="version-trigger" onclick="toggleVersionDropdown()">
+                <span class="version-dot online"></span>
+                <span id="versionTriggerText">Online v1.0 (current)</span>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="version-dropdown" id="versionDropdown">
+                <div class="version-option active" data-ver="online-v1.2" onclick="selectVersion(this,'online','Online v1.2 (current)')">
+                  <svg class="version-check" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="version-dot online"></span>
+                  <span class="version-option-text">Online v1.2 <span class="version-option-sub">(current)</span></span>
+                </div>
+                <div class="version-option" data-ver="draft-v1.2" onclick="selectVersion(this,'draft','Draft (based on v1.2)')">
+                  <svg class="version-check" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="version-dot draft"></span>
+                  <span class="version-option-text">Draft <span class="version-option-sub">(based on v1.2)</span></span>
+                </div>
+                <div class="version-dropdown-section">History</div>
+                <div class="version-option" data-ver="v1.1" onclick="selectVersion(this,'history','v1.1')">
+                  <svg class="version-check" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="version-option-text" style="margin-left:13px">v1.1</span>
+                </div>
+                <div class="version-option" data-ver="v1.0" onclick="selectVersion(this,'history','v1.0')">
+                  <svg class="version-check" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="version-option-text" style="margin-left:13px">v1.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="run-view-desc" id="detailDesc"></div>
+          <div class="run-view-meta" id="detailMeta"></div>
+        </div>
+        <div class="run-view-actions">
+          <button class="btn btn-secondary btn-sm" onclick="copyLink()">Share</button>
+          <button class="btn btn-secondary btn-sm" id="detailEditBtn" onclick="openEditFromDetail()">Edit</button>
+          <button class="btn btn-secondary btn-sm" id="detailDeleteBtn" style="color:var(--red-500);border-color:var(--red-500)" onclick="confirmDelete(currentCardIndex)">Delete</button>
+          <button class="btn btn-secondary btn-sm" onclick="showView('list')">← Back</button>
+        </div>
+      </div>
+      <div class="section-divider">Global Variables</div>
+      <div id="detailVarsContainer"></div>
+      <div class="section-divider">Prompt Template</div>
+      <div class="prompt-preview" id="detailPromptPreview"></div>
+      <div class="section-divider">Extensions</div>
+      <div class="detail-ext-section">
+        <div class="detail-ext-row" onclick="openSkillModal('detail')">
+          <svg class="ext-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span class="ext-row-text">Extensions</span>
+          <span class="ext-row-count" id="detailExtCount">45 selected</span>
+          <span class="ext-row-arrow">›</span>
+        </div>
+      </div>
+      <div class="run-action-area">
+        <span class="run-action-hint">Template will execute with the values above</span>
+        <button class="btn btn-primary" id="detailRunBtn" style="padding:10px 28px;font-size:14px;font-weight:600" onclick="runTask()">▶ Run Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="modal-overlay" id="createModalOverlay">
+  <div class="modal" style="width:780px">
+    <div class="modal-header"><h2 class="modal-title">Create Template</h2><button class="modal-close" onclick="closeCreateModal()">✕</button></div>
+    <div class="modal-tabs" id="createModalTabs">
+      <div class="modal-tab active" data-tab="vibe"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1l1.8 4.2L14 7l-4.2 1.8L8 13l-1.8-4.2L2 7l4.2-1.8z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Vibe Create</div>
+      <div class="modal-tab" data-tab="manual"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 8h6M5 10h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> Manually</div>
+    </div>
+    <div class="modal-body">
+      <div id="vibeTab" class="tab-content">
+        <div class="vibe-container">
+          <div class="vibe-prompt-box">
+            <div class="vibe-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1l1.8 4.2L14 7l-4.2 1.8L8 13l-1.8-4.2L2 7l4.2-1.8z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Describe your template</div>
+            <textarea class="vibe-textarea" id="vibeInput" placeholder="e.g. A template that takes a product URL and target market..."></textarea>
+            <div class="vibe-footer"><span class="vibe-hint">AI will generate a Simple Template</span><button class="vibe-generate-btn" id="vibeGenBtn">✦ Generate</button></div>
+          </div>
+          <div class="loading-shimmer" id="vibeLoading"><div class="shimmer-dots"><div class="shimmer-dot"></div><div class="shimmer-dot"></div><div class="shimmer-dot"></div></div><div style="font-size:13px;color:var(--text-secondary)">Generating...</div></div>
+        </div>
+      </div>
+      <div id="manualTab" class="tab-content hidden">
+        <div class="section-divider" style="margin-top:0">Basic Info</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Name</label><input class="form-input" placeholder="Template name" id="tmplName"></div>
+          <div class="form-group"><label class="form-label">POC</label><div class="perm-tags" id="permTags"><button class="add-btn" onclick="addPoc()">+ Add PoC</button></div></div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" placeholder="Describe what this template does..." id="tmplDesc" style="min-height:50px"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Domain</label><select class="form-select" id="createDomain"><option value="">Select domain...</option><option>S&L</option><option>C&C</option><option>IPR</option><option>Education</option><option>Aftersales</option></select></div>
+          <div class="form-group"><label class="form-label">Visibility</label><div class="pill-group" id="visibilityGroup"><div class="pill-option active" data-value="public">Public</div><div class="pill-option" data-value="personal">Private</div></div></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <div class="category-picker" id="manualCategoryPicker">
+            <div class="category-picker-trigger" onclick="toggleCatDropdown('manual')"><span id="manualCatSelected"><span class="cat-placeholder">Select categories...</span></span></div>
+            <div class="category-dropdown" id="manualCatDropdown"></div>
+          </div>
+        </div>
+        <div class="section-divider">Global Variables</div>
+        <table class="var-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default</th><th>Req</th><th></th></tr></thead><tbody id="globalVarsBody"></tbody></table>
+        <div style="margin-top:8px"><button class="add-btn" onclick="addGlobalVarRow()">+ Add Variable</button></div>
+        <div class="section-divider">Prompt</div>
+        <div class="ed-prompt-toolbar">
+          <button class="btn btn-ghost btn-sm" id="createOptimizeBtn" onclick="aiOptimize('create')"><span class="spinner"></span>✦ AI Optimize</button>
+          <button class="btn btn-ghost btn-sm" id="createExtractBtn" onclick="aiExtractParams('create')"><span class="spinner"></span>Extract Parameters</button>
+          <span class="ai-undo-hint" id="createUndoHint"><kbd>Ctrl+Z</kbd> to undo AI changes</span>
+        </div>
+        <div class="prompt-editable" id="promptEditable" contenteditable="true" data-placeholder="Write your prompt here. Use {{variable_name}} to reference variables..."></div>
+        <div class="section-divider">Tools &amp; Skills</div>
+        <div class="ext-row" onclick="openSkillModal('create')">
+          <svg class="ext-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span class="ext-row-text">Extensions</span>
+          <span class="ext-row-count" id="createExtCount">45 selected</span>
+          <span class="ext-row-arrow">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCreate()">✓ Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModalOverlay">
+  <div class="modal" style="width:780px">
+    <div class="modal-header"><h2 class="modal-title">Edit Template</h2><button class="modal-close" onclick="closeEditModal()">✕</button></div>
+    <div class="modal-body" style="padding-top:16px">
+      <div class="section-divider" style="margin-top:0">Basic Info</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="editName"></div>
+        <div class="form-group"><label class="form-label">POC</label><input class="form-input" id="editPoc"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="editDesc" style="min-height:50px"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Domain</label><select class="form-select" id="editDomain"><option value="">Select domain...</option><option>S&L</option><option>C&C</option><option>IPR</option><option>Education</option><option>Aftersales</option></select></div>
+        <div class="form-group"><label class="form-label">Visibility</label><div class="pill-group" id="editVisGroup"><div class="pill-option active" data-value="public" onclick="setEditVis(this)">Public</div><div class="pill-option" data-value="private" onclick="setEditVis(this)">Private</div></div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <div class="category-picker" id="editCategoryPicker">
+          <div class="category-picker-trigger" onclick="toggleCatDropdown('edit')"><span id="editCatSelected"><span class="cat-placeholder">Select categories...</span></span></div>
+          <div class="category-dropdown" id="editCatDropdown"></div>
+        </div>
+      </div>
+      <div class="section-divider">Global Variables</div>
+      <table class="var-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default</th><th>Req</th><th></th></tr></thead><tbody id="editGlobalVarsBody"></tbody></table>
+      <div style="margin-top:8px"><button class="add-btn" onclick="addEditGlobalVar()">+ Add Variable</button></div>
+      <div class="section-divider">Prompt</div>
+      <div class="ed-prompt-toolbar">
+        <button class="btn btn-ghost btn-sm" id="editOptimizeBtn" onclick="aiOptimize('edit')"><span class="spinner"></span>✦ AI Optimize</button>
+        <button class="btn btn-ghost btn-sm" id="editExtractBtn" onclick="aiExtractParams('edit')"><span class="spinner"></span>Extract Parameters</button>
+        <span class="ai-undo-hint" id="editUndoHint"><kbd>Ctrl+Z</kbd> to undo AI changes</span>
+      </div>
+      <div class="prompt-editable" id="editPromptEditable" contenteditable="true" data-placeholder="Write your prompt here..."></div>
+      <div class="section-divider">Tools &amp; Skills</div>
+      <div class="ext-row" onclick="openSkillModal('edit')">
+        <svg class="ext-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span class="ext-row-text">Extensions</span>
+        <span class="ext-row-count" id="editExtCount">45 selected</span>
+        <span class="ext-row-arrow">›</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-secondary" onclick="saveAsDraft()" style="margin-left:auto">Save as Draft</button>
+      <button class="btn btn-primary" onclick="saveAndPublish()">✓ Save & Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- SKILL/MCP MODAL -->
+<div class="modal-overlay" id="skillModalOverlay">
+  <div class="modal skill-modal">
+    <div class="modal-header"><h2 class="modal-title">Select Skills & MCP</h2><button class="modal-close" onclick="closeSkillModal()">✕</button></div>
+    <div class="skill-modal-tabs" id="skillModalTabs">
+      <div class="skill-modal-tab active" data-stab="skills" onclick="switchSkillTab('skills')">Skills <span class="badge" id="skillCountBadge">25</span></div>
+      <div class="skill-modal-tab" data-stab="mcp" onclick="switchSkillTab('mcp')">MCP <span class="badge" id="mcpCountBadge">20</span></div>
+      <div class="skill-modal-selected">Selected: <strong id="skillSelectedCount">45/45</strong></div>
+    </div>
+    <div class="skill-modal-search"><input placeholder="Search skills..." id="skillSearchInput" oninput="renderSkillList()"></div>
+    <div class="skill-modal-body" id="skillModalBody"></div>
+    <div class="skill-modal-footer" onclick="showToast('Skill Configuration')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4"/></svg>
+      Skill Configuration
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay"><div class="confirm-dialog" id="confirmDialog"></div></div>
+
+<!-- TOAST -->
+<div id="toast" class="copy-toast"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l4 4 8-8" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toastText"></span></div>
+
+<script>
+const varTypes=['Text','Number','Boolean','Link','File','Code','Image','List'];
+const MY_NAME='Walton WANG';
+const categoryTree=[
+  {group:'Function',color:'cat-function',items:['RiskPerception','RCA','MetricAnalysis','GenReport','GenWorkflow','GenPolicyRule','Enforce','Appeal','ROIEvaluation']},
+  {group:'Object',color:'cat-object',items:['Video','Live','Creator','Product','Seller','Order']},
+  {group:'General',color:'cat-general',items:['Data Analysis','Research & Analysis','Code Development','Project Q&A','Document Writing','Troubleshooting','Quality Inspection','Others']},
+];
+
+const skillItems=[
+  {name:'aeolus-platform-analysis',official:true},{name:'aime-find-skills',official:true},{name:'feishu-im-read',official:true},
+  {name:'aime-toolkit',official:true},{name:'aime-dynamic-ui',official:true},{name:'aime-session-search',official:true},
+  {name:'managing-lark-bitable-data',official:true},{name:'libra',official:true},{name:'coral-hive-metric-explorer',official:true},
+  {name:'content-risk-analyzer',official:true},{name:'risk-trend-summary',official:true},{name:'lark-doc-writer',official:true},
+  {name:'lark-sheet-reader',official:true},{name:'web-browser',official:true},{name:'code-executor',official:true},
+  {name:'file-manager',official:true},{name:'data-fetcher',official:true},{name:'report-generator',official:true},
+  {name:'metric-dashboard',official:true},{name:'workflow-engine',official:true},{name:'policy-checker',official:true},
+  {name:'appeal-handler',official:true},{name:'roi-calculator',official:true},{name:'quality-inspector',official:true},
+  {name:'compliance-scanner',official:true},
+];
+const mcpItems=[
+  {name:'aeolus-data-connector',official:true},{name:'tiktok-shop-api',official:true},{name:'content-moderation-api',official:true},
+  {name:'seller-analytics-api',official:true},{name:'ipr-database-api',official:true},{name:'education-policy-api',official:true},
+  {name:'lark-open-api',official:true},{name:'bytedance-cdn-api',official:true},{name:'notification-service',official:true},
+  {name:'task-scheduler-api',official:true},{name:'user-profile-api',official:true},{name:'geo-compliance-api',official:true},
+  {name:'payment-gateway-api',official:true},{name:'shipping-tracker-api',official:true},{name:'review-moderation-api',official:true},
+  {name:'ab-testing-api',official:true},{name:'feature-flag-api',official:true},{name:'log-analytics-api',official:true},
+  {name:'alert-manager-api',official:true},{name:'config-service-api',official:true},
+];
+
+const sampleData=[
+  {title:'CCR Download & Risk Detection',domain:'C&C',status:'online',categories:['RiskPerception','MetricAnalysis','Video'],desc:'Download CCR datasets from Aeolus, perform trend analysis and risk tagging, notify owners on anomalies.',author:'Walton WANG',updated:'2026-05-12',hasAutoTask:true,
+    variables:[{name:'aeolus_url',type:'Link',desc:'Aeolus dashboard URL',defaultVal:'',required:true},{name:'metric_name',type:'Text',desc:'Target CCR metric name',defaultVal:'Priority Content CCR',required:true},{name:'alert_threshold',type:'Text',desc:'WoW change threshold',defaultVal:'0.5pp',required:false}],
+    prompt:'## Role\nCCR monitoring analyst.\n\n## Input\n- aeolus_url: {{aeolus_url}}\n- metric_name: {{metric_name}}\n- alert_threshold: {{alert_threshold}}\n\n## Output\nJSON: trend_summary, anomalies, alert_message.\n\n## Task\n1. Fetch data.\n2. Compute WoW changes.\n3. Flag anomalies.\n4. Generate report.'},
+  {title:'US Product IPR Review',domain:'IPR',status:'online',categories:['RiskPerception','Video'],desc:'Determine whether the decent tag of the video needs to be reviewed for IPR compliance.',author:'Walton WANG',updated:'2026-05-10',hasAutoTask:false,
+    variables:[{name:'product_url',type:'Link',desc:'Product URL',defaultVal:'',required:true},{name:'market_region',type:'Text',desc:'Target market',defaultVal:'US',required:true}],
+    prompt:'## Role\nIPR compliance specialist.\n\n## Input\n- product_url: {{product_url}}\n- market_region: {{market_region}}\n\n## Output\nJSON: verdict, flagged_tags, reasoning.'},
+  {title:'Seller Performance Analyzer',domain:'S&L',status:'online',categories:['MetricAnalysis','Seller','Data Analysis'],desc:'Analyze seller metrics across multiple dimensions and generate comprehensive performance reports.',author:'Walton WANG',updated:'2026-05-08',hasAutoTask:true,
+    variables:[{name:'seller_id',type:'Text',desc:'Seller ID',defaultVal:'',required:true},{name:'metric_window',type:'Text',desc:'Analysis window',defaultVal:'28D',required:true}],
+    prompt:'## Role\nSeller-performance analyst.\n\n## Input\n- seller_id: {{seller_id}}\n- metric_window: {{metric_window}}\n\n## Output\nJSON: summary, kpis, breakdowns, recommendations.'},
+  {title:'Market Opportunity Scanner',domain:'S&L',status:'online',categories:['Research & Analysis','Product'],desc:'Scan market data to identify emerging opportunities and generate actionable insights.',author:'Alice Chen',updated:'2026-05-05',hasAutoTask:false,
+    variables:[{name:'market',type:'Text',desc:'Target market',defaultVal:'US',required:true},{name:'category',type:'Text',desc:'Category',defaultVal:'Beauty',required:true}],
+    prompt:'## Role\nMarket research analyst.\n\n## Input\n- market: {{market}}\n- category: {{category}}\n\n## Output\nJSON: opportunities array.'},
+  {title:'Education Content Compliance',domain:'Education',status:'online',categories:['RiskPerception','Quality Inspection'],desc:'Review educational content for compliance with regional education policies.',author:'Alice Chen',updated:'2026-05-03',hasAutoTask:false,
+    variables:[{name:'content_id',type:'Text',desc:'Content ID',defaultVal:'',required:true},{name:'region',type:'Text',desc:'Region',defaultVal:'US',required:true}],
+    prompt:'## Role\nEducation compliance reviewer.\n\n## Input\n- content_id: {{content_id}}\n- region: {{region}}\n\n## Output\nJSON: compliant, issues, recommendations.'},
+  {title:'Live Stream Risk Monitor',domain:'C&C',status:'online',categories:['RiskPerception','Live'],desc:'Real-time monitoring of live stream content for policy violations and risk signals.',author:'Walton WANG',updated:'2026-05-01',hasAutoTask:false,
+    variables:[{name:'stream_id',type:'Text',desc:'Stream ID',defaultVal:'',required:true}],
+    prompt:'## Role\nLive stream risk monitor.\n\n## Input\n- stream_id: {{stream_id}}\n\n## Output\nJSON: risk_level, violations, actions.'},
+  {title:'Order Dispute Resolver',domain:'S&L',status:'online',categories:['Appeal','Order'],desc:'Automated analysis and resolution recommendations for order disputes.',author:'Alice Chen',updated:'2026-04-28',hasAutoTask:false,
+    variables:[{name:'order_id',type:'Text',desc:'Order ID',defaultVal:'',required:true}],
+    prompt:'## Role\nOrder dispute analyst.\n\n## Input\n- order_id: {{order_id}}\n\n## Output\nJSON: verdict, evidence, recommendation.'},
+  {title:'Creator Violation Pattern',domain:'C&C',status:'online',categories:['RiskPerception','Creator','Data Analysis'],desc:'Analyze creator behavior patterns to detect repeat violations and escalation risks.',author:'Alice Chen',updated:'2026-04-25',hasAutoTask:false,
+    variables:[{name:'creator_id',type:'Text',desc:'Creator ID',defaultVal:'',required:true}],
+    prompt:'## Role\nCreator behavior analyst.\n\n## Input\n- creator_id: {{creator_id}}\n\n## Output\nJSON: pattern_type, risk_score, history.'},
+  {title:'Aftersales Refund Analyzer',domain:'Aftersales',status:'online',categories:['MetricAnalysis','Data Analysis'],desc:'Analyze refund patterns and generate insights for aftersales process optimization.',author:'Walton WANG',updated:'2026-04-22',hasAutoTask:true,
+    variables:[{name:'date_range',type:'Text',desc:'Date range',defaultVal:'last_7d',required:true}],
+    prompt:'## Role\nAftersales analyst.\n\n## Input\n- date_range: {{date_range}}\n\n## Output\nJSON: refund_stats, patterns, recommendations.'},
+];
+
+let currentFilter='all', currentSearch='', myTemplatesActive=false, currentCardIndex=null;
+let catFilterSelections=[];
+let skillSelected=new Set();
+let currentSkillTab='skills';
+let skillModalSource='create';
+
+// Init all skills selected
+skillItems.forEach(s=>skillSelected.add('skill:'+s.name));
+mcpItems.forEach(s=>skillSelected.add('mcp:'+s.name));
+
+function escHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function escAttr(s){return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function getCatColor(c){for(const g of categoryTree)if(g.items.includes(c))return g.color;return 'cat-general'}
+function highlightText(text,query){
+  if(!query)return escHtml(text);
+  const esc=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return escHtml(text).replace(new RegExp('('+esc+')','gi'),'<span class="search-hl">$1</span>');
+}
+function renderPromptPreview(p){return escHtml(p).replace(/\{\{(\w+)\}\}/g,'<span class="param-highlight">{{$1}}</span>')}
+
+// ═══ CARDS ═══
+function renderCards(){
+  const filtered=sampleData.filter(d=>{
+    if(d.status!=='online') return false;
+    if(currentFilter!=='all'&&d.domain!==currentFilter) return false;
+    if(myTemplatesActive&&d.author!==MY_NAME) return false;
+    if(catFilterSelections.length>0&&!catFilterSelections.some(c=>d.categories.includes(c))) return false;
+    if(currentSearch){const q=currentSearch.toLowerCase();return d.title.toLowerCase().includes(q)||d.desc.toLowerCase().includes(q)}
+    return true;
+  });
+  const c=document.getElementById('cardGridContainer');
+  if(!filtered.length){c.innerHTML='<div class="no-results">No templates found</div>';return}
+  c.innerHTML='<div class="card-grid">'+filtered.map(d=>{
+    const idx=sampleData.indexOf(d);
+    return `<div class="tmpl-card" onclick="openDetail(${idx})">
+      <div class="card-header"><div class="card-title">${highlightText(d.title,currentSearch)}</div><svg class="card-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card-tags">${d.categories.slice(0,3).map(c=>'<span class="card-tag">'+c+'</span>').join('')}</div>
+      <div class="card-desc">${highlightText(d.desc,currentSearch)}</div>
+      <div class="card-footer"><div class="card-author"><div class="card-author-avatar">${d.author.charAt(0)}</div>${escHtml(d.author)}</div></div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function filterByDomain(domain){currentFilter=domain;document.querySelectorAll('.domain-tab').forEach(t=>t.classList.toggle('active',t.dataset.domain===domain));renderCards()}
+function toggleMyTemplates(){myTemplatesActive=!myTemplatesActive;document.getElementById('myTmplBtn').classList.toggle('active',myTemplatesActive);renderCards()}
+function doSearch(q){currentSearch=q;renderCards()}
+
+// ═══ CATEGORY FILTER (toolbar) ═══
+function buildCatFilterDropdown(){
+  const dd=document.getElementById('catFilterDropdown');
+  dd.innerHTML=categoryTree.map(g=>`<div class="cat-filter-group">${g.group}</div>${g.items.map(item=>`<div class="cat-filter-option ${catFilterSelections.includes(item)?'selected':''}" onclick="toggleCatFilterItem('${item}',this)"><div class="cat-filter-check">✓</div><span>${item}</span></div>`).join('')}`).join('');
+}
+function toggleCatFilter(){
+  const dd=document.getElementById('catFilterDropdown');
+  const isOpen=dd.classList.contains('open');
+  dd.classList.toggle('open',!isOpen);
+  if(!isOpen)buildCatFilterDropdown();
+}
+function toggleCatFilterItem(item,el){
+  const idx=catFilterSelections.indexOf(item);
+  if(idx>=0)catFilterSelections.splice(idx,1);else catFilterSelections.push(item);
+  el.classList.toggle('selected');
+  document.getElementById('catFilterBtn').classList.toggle('has-filter',catFilterSelections.length>0);
+  renderCards();
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.cat-filter-wrap'))document.getElementById('catFilterDropdown').classList.remove('open');
+  if(!e.target.closest('.category-picker'))document.querySelectorAll('.category-dropdown').forEach(d=>d.classList.remove('open'));
+  if(!e.target.closest('.version-selector'))document.getElementById('versionDropdown').classList.remove('open');
+});
+
+// ═══ NAVIGATION ═══
+function showView(view){
+  document.getElementById('listView').classList.toggle('hidden',view!=='list');
+  document.getElementById('detailView').classList.toggle('hidden',view!=='detail');
+  document.getElementById('heroArea').classList.toggle('hidden',view!=='list');
+  if(view==='list')currentCardIndex=null;
+}
+function openDetail(idx){
+  const d=sampleData[idx];currentCardIndex=idx;
+  document.getElementById('detailTitle').textContent=d.title;
+  document.getElementById('detailDesc').textContent=d.desc;
+  document.getElementById('detailMeta').innerHTML=`<span class="tmpl-domain-tag">${d.domain}</span><div class="category-tags" style="margin-left:4px">${d.categories.map(c=>'<span class="category-tag '+getCatColor(c)+'">'+c+'</span>').join('')}</div><span style="font-size:12px;color:var(--text-tertiary);margin-left:12px">by ${escHtml(d.author)}</span>`;
+  document.getElementById('detailVarsContainer').innerHTML='<div class="detail-vars-card">'+d.variables.map(v=>`<div class="detail-var-row"><div class="detail-var-label">${v.required?'<span class="required-dot"></span>':''} <strong>${v.name}</strong> <span class="detail-var-type">${v.type}</span></div><input class="detail-var-input" placeholder="${escAttr(v.desc)}" value="${escAttr(v.defaultVal||'')}"></div>`).join('')+'</div>';
+  document.getElementById('detailPromptPreview').innerHTML=renderPromptPreview(d.prompt);
+  document.getElementById('detailExtCount').textContent=skillSelected.size+' selected';
+  // Reset version selector to default
+  document.getElementById('versionTriggerText').textContent='Online v1.2 (current)';
+  document.querySelector('.version-trigger .version-dot').className='version-dot online';
+  document.querySelectorAll('.version-option').forEach((o,i)=>o.classList.toggle('active',i===0));
+  // Reset Edit + Run + Delete buttons to enabled
+  const editBtn=document.getElementById('detailEditBtn');
+  const runBtn=document.getElementById('detailRunBtn');
+  const delBtn=document.getElementById('detailDeleteBtn');
+  editBtn.disabled=false;editBtn.style.opacity='1';editBtn.style.pointerEvents='auto';
+  runBtn.disabled=false;runBtn.style.opacity='1';runBtn.style.pointerEvents='auto';
+  delBtn.disabled=false;delBtn.style.opacity='1';delBtn.style.pointerEvents='auto';
+  showView('detail');
+}
+
+// ═══ VERSION SELECTOR ═══
+function toggleVersionDropdown(){
+  const dd=document.getElementById('versionDropdown');
+  dd.classList.toggle('open');
+}
+function selectVersion(el,status,label){
+  document.querySelectorAll('.version-option').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('versionTriggerText').textContent=label;
+  const dot=document.querySelector('.version-trigger .version-dot');
+  dot.className='version-dot '+(status==='draft'?'draft':'online');
+  document.getElementById('versionDropdown').classList.remove('open');
+  // Disable Edit + Run Task + Delete for history versions
+  const isHistory=(status==='history');
+  const editBtn=document.getElementById('detailEditBtn');
+  const runBtn=document.getElementById('detailRunBtn');
+  const delBtn=document.getElementById('detailDeleteBtn');
+  editBtn.disabled=isHistory;
+  runBtn.disabled=isHistory;
+  delBtn.disabled=isHistory;
+  editBtn.style.opacity=isHistory?'0.4':'1';
+  runBtn.style.opacity=isHistory?'0.4':'1';
+  delBtn.style.opacity=isHistory?'0.4':'1';
+  editBtn.style.pointerEvents=isHistory?'none':'auto';
+  runBtn.style.pointerEvents=isHistory?'none':'auto';
+  delBtn.style.pointerEvents=isHistory?'none':'auto';
+  showToast('Switched to '+label);
+}
+
+// ═══ SKILL/MCP MODAL ═══
+function openSkillModal(source){
+  skillModalSource=source;
+  currentSkillTab='skills';
+  document.getElementById('skillSearchInput').value='';
+  document.querySelectorAll('.skill-modal-tab').forEach(t=>t.classList.toggle('active',t.dataset.stab==='skills'));
+  renderSkillList();
+  document.getElementById('skillModalOverlay').classList.add('open');
+}
+function closeSkillModal(){
+  document.getElementById('skillModalOverlay').classList.remove('open');
+  updateExtCount();
+}
+function switchSkillTab(tab){
+  currentSkillTab=tab;
+  document.getElementById('skillSearchInput').value='';
+  document.querySelectorAll('.skill-modal-tab').forEach(t=>t.classList.toggle('active',t.dataset.stab===tab));
+  renderSkillList();
+}
+function renderSkillList(){
+  const items=currentSkillTab==='skills'?skillItems:mcpItems;
+  const prefix=currentSkillTab==='skills'?'skill:':'mcp:';
+  const q=document.getElementById('skillSearchInput').value.toLowerCase();
+  const filtered=q?items.filter(s=>s.name.includes(q)):items;
+  document.getElementById('skillModalBody').innerHTML=filtered.map(s=>{
+    const key=prefix+s.name;const sel=skillSelected.has(key);
+    return `<div class="skill-list-item ${sel?'selected':''}" onclick="toggleSkillItem('${key}')">
+      <div class="skill-list-check">${sel?'✓':''}</div>
+      <div class="skill-list-name">${s.name}</div>
+      ${s.official?'<div class="skill-list-badge"><svg viewBox="0 0 16 16" fill="none"><path d="M6 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/></svg> Official</div>':''}
+      <div class="skill-list-end-check">${sel?'✓':''}</div>
+    </div>`;
+  }).join('')||(q?'<div style="padding:20px;text-align:center;color:var(--text-tertiary)">No results</div>':'');
+  const total=skillItems.length+mcpItems.length;
+  document.getElementById('skillSelectedCount').textContent=skillSelected.size+'/'+total;
+  document.getElementById('skillCountBadge').textContent=skillItems.length;
+  document.getElementById('mcpCountBadge').textContent=mcpItems.length;
+}
+function toggleSkillItem(key){
+  if(skillSelected.has(key))skillSelected.delete(key);else skillSelected.add(key);
+  renderSkillList();
+}
+function updateExtCount(){
+  const count=skillSelected.size;
+  document.getElementById('createExtCount').textContent=count+' selected';
+  document.getElementById('editExtCount').textContent=count+' selected';
+}
+
+// ═══ CATEGORY PICKER (modals) ═══
+let catSelections={manual:[],edit:[]};
+function renderCatDropdown(mode){
+  const dd=document.getElementById(mode==='manual'?'manualCatDropdown':'editCatDropdown');
+  dd.innerHTML=categoryTree.map(g=>`<div class="cat-group-label">${g.group}</div>${g.items.map(item=>`<div class="cat-option ${catSelections[mode].includes(item)?'selected':''}" onclick="toggleCat('${mode}','${item}',this)"><div class="cat-check">✓</div><span>${item}</span></div>`).join('')}`).join('');
+}
+function toggleCatDropdown(mode){
+  const dd=document.getElementById(mode==='manual'?'manualCatDropdown':'editCatDropdown');
+  const isOpen=dd.classList.contains('open');
+  document.querySelectorAll('.category-dropdown').forEach(d=>d.classList.remove('open'));
+  if(!isOpen){renderCatDropdown(mode);dd.classList.add('open')}
+}
+function toggleCat(mode,item,el){
+  const idx=catSelections[mode].indexOf(item);
+  if(idx>=0)catSelections[mode].splice(idx,1);else catSelections[mode].push(item);
+  el.classList.toggle('selected');
+  updateCatDisplay(mode);
+}
+function updateCatDisplay(mode){
+  const span=document.getElementById(mode==='manual'?'manualCatSelected':'editCatSelected');
+  if(!catSelections[mode].length){span.innerHTML='<span class="cat-placeholder">Select categories...</span>';return}
+  span.innerHTML=catSelections[mode].map(c=>'<span class="category-tag '+getCatColor(c)+'" style="margin:1px 2px">'+c+'</span>').join('');
+}
+
+// ═══ GLOBAL VARS ═══
+function addGlobalVarRow(cfg={}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="var-input" placeholder="param_name" value="${escAttr(cfg.name||'')}"></td><td><select class="var-select">${varTypes.map(t=>'<option'+(t===(cfg.type||'Text')?' selected':'')+'>'+t+'</option>').join('')}</select></td><td><input class="var-input" placeholder="Description" value="${escAttr(cfg.desc||'')}"></td><td><input class="var-input" placeholder="Default" value="${escAttr(cfg.defaultVal||'')}"></td><td style="text-align:center"><label class="toggle-switch"><input type="checkbox" ${cfg.required?'checked':''}><span class="toggle-slider"></span></label></td><td><button class="remove-row" onclick="this.closest('tr').remove()">✕</button></td>`;
+  document.getElementById('globalVarsBody').appendChild(tr);
+}
+function addEditGlobalVar(cfg={}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="var-input" placeholder="param_name" value="${escAttr(cfg.name||'')}"></td><td><select class="var-select">${varTypes.map(t=>'<option'+(t===(cfg.type||'Text')?' selected':'')+'>'+t+'</option>').join('')}</select></td><td><input class="var-input" placeholder="Description" value="${escAttr(cfg.desc||'')}"></td><td><input class="var-input" placeholder="Default" value="${escAttr(cfg.defaultVal||'')}"></td><td style="text-align:center"><label class="toggle-switch"><input type="checkbox" ${cfg.required?'checked':''}><span class="toggle-slider"></span></label></td><td><button class="remove-row" onclick="this.closest('tr').remove()">✕</button></td>`;
+  document.getElementById('editGlobalVarsBody').appendChild(tr);
+}
+
+// ═══ CREATE MODAL ═══
+function openCreateModal(){document.getElementById('createModalOverlay').classList.add('open');document.body.style.overflow='hidden'}
+function closeCreateModal(){document.getElementById('createModalOverlay').classList.remove('open');document.body.style.overflow=''}
+function saveCreate(){closeCreateModal();showToast('Template created successfully!')}
+
+document.querySelectorAll('#createModalTabs .modal-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('#createModalTabs .modal-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('vibeTab').classList.toggle('hidden',tab.dataset.tab!=='vibe');
+    document.getElementById('manualTab').classList.toggle('hidden',tab.dataset.tab!=='manual');
+  });
+});
+document.querySelectorAll('.pill-group').forEach(g=>{g.querySelectorAll('.pill-option').forEach(o=>{o.addEventListener('click',()=>{g.querySelectorAll('.pill-option').forEach(x=>x.classList.remove('active'));o.classList.add('active')})})});
+document.getElementById('vibeGenBtn').addEventListener('click',()=>{const l=document.getElementById('vibeLoading');l.classList.add('active');setTimeout(()=>{l.classList.remove('active');showToast('Generated! Switch to Manual tab.')},2000)});
+
+// ═══ EDIT MODAL ═══
+function openEditModal(idx){
+  if(idx===undefined)idx=currentCardIndex;
+  const d=sampleData[idx];currentCardIndex=idx;
+  document.getElementById('editName').value=d.title;
+  document.getElementById('editPoc').value=d.author;
+  document.getElementById('editDesc').value=d.desc;
+  document.getElementById('editDomain').value=d.domain;
+  document.querySelectorAll('#editVisGroup .pill-option').forEach(p=>p.classList.remove('active'));
+  document.querySelector('#editVisGroup .pill-option[data-value="public"]').classList.add('active');
+  catSelections.edit=[...d.categories];updateCatDisplay('edit');
+  document.getElementById('editGlobalVarsBody').innerHTML='';
+  d.variables.forEach(v=>addEditGlobalVar(v));
+  setPromptContent('editPromptEditable',d.prompt);
+  document.getElementById('editUndoHint').classList.remove('visible');
+  document.getElementById('editModalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeEditModal(){document.getElementById('editModalOverlay').classList.remove('open');document.body.style.overflow=''}
+function openEditFromDetail(){openEditModal(currentCardIndex)}
+function setEditVis(el){el.parentElement.querySelectorAll('.pill-option').forEach(p=>p.classList.remove('active'));el.classList.add('active')}
+function saveAsDraft(){closeEditModal();showToast('Draft saved successfully')}
+function saveAndPublish(){
+  closeEditModal();
+  const d=sampleData[currentCardIndex];
+  const overlay=document.getElementById('confirmOverlay'),dialog=document.getElementById('confirmDialog');
+  dialog.innerHTML=`<div class="confirm-icon warn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="confirm-title">Publish New Version</div><div class="confirm-text">You are about to publish this template as <strong>v1.3</strong>. This will become the new online version visible to all users.</div><div class="confirm-footer"><button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button><button class="btn btn-primary" onclick="executePublish()">Confirm</button></div>`;
+  overlay.classList.add('open');
+}
+function executePublish(){
+  const d=sampleData[currentCardIndex];
+  closeConfirm();
+  if(d&&d.hasAutoTask){
+    const overlay=document.getElementById('confirmOverlay'),dialog=document.getElementById('confirmDialog');
+    dialog.innerHTML=`<div class="confirm-icon warn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div><div class="confirm-title">Update Associated Auto Tasks</div><div class="confirm-text">This template has associated Auto Tasks. The published version (v1.3) will be applied to all linked Auto Tasks automatically.<br><br><a href="#" onclick="event.preventDefault();showToast('Opening Auto Task detail...')" style="color:var(--primary);font-weight:500">Check Detail →</a></div><div class="confirm-footer"><button class="btn btn-primary" onclick="closeConfirm();showToast('Published as v1.3')">Got it</button></div>`;
+    overlay.classList.add('open');
+  } else {
+    showToast('Published as v1.3');
+  }
+}
+function saveEdit(){closeEditModal();showToast('Template saved successfully!')}
+
+// ═══ DELETE — standard confirm dialog ═══
+function confirmDelete(idx){
+  const d=sampleData[idx],overlay=document.getElementById('confirmOverlay'),dialog=document.getElementById('confirmDialog');
+  dialog.innerHTML=`<div class="confirm-icon warn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="confirm-title">Delete Template</div><div class="confirm-text">Are you sure you want to delete <strong>"${escHtml(d.title)}"</strong>? This action cannot be undone.</div><div class="confirm-footer"><button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button><button class="btn btn-danger" onclick="executeDelete(${idx})">Confirm</button></div>`;
+  overlay.classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open')}
+function executeDelete(idx){sampleData.splice(idx,1);closeConfirm();showView('list');renderCards();showToast('Template deleted')}
+
+// ═══ MISC ═══
+function copyLink(){showToast('Link copied!')}
+function runTask(){showToast('Task submitted!')}
+function addPoc(){const name=prompt('Enter name:');if(!name)return;const c=document.getElementById('permTags'),btn=c.querySelector('.add-btn'),tag=document.createElement('div');tag.className='perm-tag';tag.innerHTML=`<span>${escHtml(name)}</span><span class="perm-tag-remove" onclick="this.parentElement.remove()">✕</span>`;c.insertBefore(tag,btn)}
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastText').textContent=msg;t.style.transform='translateX(-50%) translateY(0)';t.style.opacity='1';setTimeout(()=>{t.style.transform='translateX(-50%) translateY(80px)';t.style.opacity='0'},2800)}
+
+// ═══ PROMPT EDITABLE (contenteditable with {{var}} highlighting) ═══
+function setPromptContent(editableId, text){
+  const el=document.getElementById(editableId);
+  el.innerHTML=renderPromptEditable(text);
+}
+function renderPromptEditable(text){
+  return escHtml(text).replace(/\{\{(\w+)\}\}/g,'<span class="var-tag" contenteditable="false">{{$1}}</span>');
+}
+function getPromptText(editableId){
+  const el=document.getElementById(editableId);
+  // Extract plain text, preserving var-tags as {{name}}
+  let text='';
+  el.childNodes.forEach(n=>{
+    if(n.nodeType===3) text+=n.textContent;
+    else if(n.classList&&n.classList.contains('var-tag')) text+=n.textContent;
+    else text+=n.textContent;
+  });
+  return text;
+}
+
+// ═══ AI UNDO STATE ═══
+let aiUndoState={create:null,edit:null};
+
+function saveUndoState(mode){
+  const editableId=mode==='create'?'promptEditable':'editPromptEditable';
+  const varsBodyId=mode==='create'?'globalVarsBody':'editGlobalVarsBody';
+  aiUndoState[mode]={
+    promptHtml:document.getElementById(editableId).innerHTML,
+    varsHtml:document.getElementById(varsBodyId).innerHTML
+  };
+}
+function restoreUndo(mode){
+  if(!aiUndoState[mode])return false;
+  const editableId=mode==='create'?'promptEditable':'editPromptEditable';
+  const varsBodyId=mode==='create'?'globalVarsBody':'editGlobalVarsBody';
+  document.getElementById(editableId).innerHTML=aiUndoState[mode].promptHtml;
+  document.getElementById(varsBodyId).innerHTML=aiUndoState[mode].varsHtml;
+  aiUndoState[mode]=null;
+  document.getElementById(mode+'UndoHint').classList.remove('visible');
+  showToast('Reverted to previous state');
+  return true;
+}
+
+// Ctrl+Z intercept on prompt editable
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){
+    const active=document.activeElement;
+    if(active&&active.id==='promptEditable'&&aiUndoState.create){e.preventDefault();restoreUndo('create')}
+    else if(active&&active.id==='editPromptEditable'&&aiUndoState.edit){e.preventDefault();restoreUndo('edit')}
+  }
+});
+
+// ═══ AI EXTRACT PARAMETERS ═══
+const extractDemoInput={
+  template:"You are a data analysis assistant.\n\nFetch the raw data for {{metric_name}} from Aeolus dashboard, perform trend analysis against the 0.5pp threshold, and output a structured analysis report.",
+  global_variables:[{name:'metric_name',type:'Text',description:'Primary metric to track',default:'Priority Content CCR',is_required:true}]
+};
+const extractDemoOutput={
+  template:"You are a data analysis assistant.\n\nFetch the raw data for {{metric_name}} from {{aeolus_url}}, perform trend analysis against the {{threshold_soft}} threshold, and output a structured analysis report.",
+  global_variables:[
+    {name:'metric_name',type:'Text',description:'Primary metric to track',default:'Priority Content CCR',is_required:true},
+    {name:'aeolus_url',type:'Link',description:'Aeolus data source link',default:'Aeolus dashboard',is_required:true},
+    {name:'threshold_soft',type:'Text',description:'Soft threshold for alerts',default:'0.5pp',is_required:false}
+  ]
+};
+
+function aiExtractParams(mode){
+  const btn=document.getElementById(mode+'ExtractBtn');
+  if(btn.classList.contains('loading'))return;
+  btn.classList.add('loading');
+  btn.querySelector('.spinner').style.display='inline-block';
+  // Save undo state
+  saveUndoState(mode);
+  setTimeout(()=>{
+    const editableId=mode==='create'?'promptEditable':'editPromptEditable';
+    const varsBodyId=mode==='create'?'globalVarsBody':'editGlobalVarsBody';
+    const addFn=mode==='create'?addGlobalVarRow:addEditGlobalVar;
+    // Apply extraction result
+    setPromptContent(editableId, extractDemoOutput.template);
+    // Clear and re-add variables
+    document.getElementById(varsBodyId).innerHTML='';
+    extractDemoOutput.global_variables.forEach(v=>addFn({name:v.name,type:v.type,desc:v.description,defaultVal:v.default,required:v.is_required}));
+    // UI feedback
+    btn.classList.remove('loading');
+    btn.querySelector('.spinner').style.display='none';
+    document.getElementById(mode+'UndoHint').classList.add('visible');
+    showToast('Parameters extracted successfully');
+  },1500);
+}
+
+// ═══ AI OPTIMIZE PROMPT ═══
+const optimizeDemoInput={
+  template:"## Role\nYou are a CCR analyst.\n\n## Objective\nDetect and summarize Week-over-Week CCR risk inflection points.\n\n## Input\n- `raw_ccr_data` : Code — raw CCR weekly data, value: {{raw_ccr_data}}\n- `alert_threshold` : Number — alerting threshold in percentage points, value: {{alert_threshold}}\n\n## Output\n- JSON object\n  - `trend_report`: trend inflection analysis report\n  - `risk_delta`: WoW change percentage\n\n## Task\n1. Parse {{raw_ccr_data}} and compute WoW changes.\n2. Identify inflection points exceeding {{alert_threshold}}.\n\n## Validation\n- risk_delta must be formatted as \"+X.Xpp\" or \"-X.Xpp\".\n- Output must be valid JSON.",
+  global_variables:[
+    {name:'raw_ccr_data',type:'Code',description:'raw CCR weekly data',default:'',is_required:true},
+    {name:'alert_threshold',type:'Number',description:'alerting threshold in percentage points',default:'0.5',is_required:false}
+  ]
+};
+const optimizeDemoOutput={
+  template:"## Role\nYou are a CCR analyst.\n\n## Objective\nDetect and summarize Week-over-Week CCR risk inflection points.\n\n## Input\n- `raw_ccr_data` : Code — raw CCR weekly data (required), value: {{raw_ccr_data}}\n- `alert_threshold` : Number — alerting threshold in percentage points (default 0.5), value: {{alert_threshold}}\n\n## Output\nA single JSON object:\n  - `trend_report` : string — trend inflection analysis report\n  - `risk_delta` : string — WoW change percentage, formatted as \"+X.Xpp\" or \"-X.Xpp\"\n\n## Task\n1. Parse `raw_ccr_data` and compute WoW changes.\n2. Identify inflection points where the absolute delta exceeds `alert_threshold`.\n3. Emit the JSON output exactly matching the Output schema.\n\n## Validation\n- `risk_delta` must be formatted as \"+X.Xpp\" or \"-X.Xpp\".\n- `trend_report` must be a non-empty string.\n- Output must be valid JSON with no surrounding prose.",
+  global_variables:[
+    {name:'raw_ccr_data',type:'Code',description:'raw CCR weekly data',default:'',is_required:true},
+    {name:'alert_threshold',type:'Number',description:'alerting threshold in percentage points',default:'0.5',is_required:false}
+  ]
+};
+
+function aiOptimize(mode){
+  const btn=document.getElementById(mode+'OptimizeBtn');
+  if(btn.classList.contains('loading'))return;
+  btn.classList.add('loading');
+  btn.querySelector('.spinner').style.display='inline-block';
+  // Save undo state
+  saveUndoState(mode);
+  setTimeout(()=>{
+    const editableId=mode==='create'?'promptEditable':'editPromptEditable';
+    const varsBodyId=mode==='create'?'globalVarsBody':'editGlobalVarsBody';
+    const addFn=mode==='create'?addGlobalVarRow:addEditGlobalVar;
+    // Apply optimized result
+    setPromptContent(editableId, optimizeDemoOutput.template);
+    // Clear and re-add variables
+    document.getElementById(varsBodyId).innerHTML='';
+    optimizeDemoOutput.global_variables.forEach(v=>addFn({name:v.name,type:v.type,desc:v.description,defaultVal:v.default,required:v.is_required}));
+    // UI feedback
+    btn.classList.remove('loading');
+    btn.querySelector('.spinner').style.display='none';
+    document.getElementById(mode+'UndoHint').classList.add('visible');
+    showToast('Prompt optimized successfully');
+  },2000);
+}
+
+// ═══ INIT ═══
+renderCards();
+updateExtCount();
+addGlobalVarRow({name:'product_url',type:'Link',desc:'Product URL',defaultVal:'',required:true});
+addGlobalVarRow({name:'market_region',type:'Text',desc:'Target market',defaultVal:'US',required:true});
+
+document.getElementById('createModalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCreateModal()});
+document.getElementById('editModalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeEditModal()});
+document.getElementById('skillModalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSkillModal()});
+document.getElementById('confirmOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeConfirm()});
+</script>
+</body>
+</html>
